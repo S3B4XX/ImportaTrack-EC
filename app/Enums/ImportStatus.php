@@ -40,4 +40,47 @@ enum ImportStatus: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    /**
+     * Etapa del tablero del operador. Los 7 estados se agrupan en 4 columnas
+     * para que el tablero quepa completo en una pantalla de escritorio.
+     */
+    public function phase(): string
+    {
+        return match ($this) {
+            self::Registrada => 'Por embarcar',
+            self::Embarcada, self::EnTransito => 'En camino',
+            self::Arribo, self::EnAforo => 'En aduana',
+            self::Liberada, self::Entregada => 'Cerradas',
+        };
+    }
+
+    /** Las 4 etapas del tablero, en orden. */
+    public static function phases(): array
+    {
+        return array_values(array_unique(array_map(fn (self $status) => $status->phase(), self::cases())));
+    }
+
+    /** Posición en el recorrido de la carga: Registrada = 1 … Entregada = 7. */
+    public function step(): int
+    {
+        return array_search($this, self::cases(), true) + 1;
+    }
+
+    /** ¿Este estado ya alcanzó (o pasó) a $other? Ej.: EnAforo->reached(Embarcada) = true. */
+    public function reached(self $other): bool
+    {
+        return $this->step() >= $other->step();
+    }
+
+    /**
+     * Estados a los que se puede pasar desde este: solo hacia adelante (una carga no vuelve atrás).
+     * Se puede saltar alguno (un envío aéreo puede ir de Embarcada directo a Arribo).
+     *
+     * @return array<int, self>
+     */
+    public function following(): array
+    {
+        return array_slice(self::cases(), $this->step());
+    }
 }

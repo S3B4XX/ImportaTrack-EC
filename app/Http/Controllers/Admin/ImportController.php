@@ -36,14 +36,6 @@ class ImportController extends Controller
     {
         $import->load(['client', 'operator', 'supplier', 'items.tariffItem', 'events.user']);
 
-        $liquidation = $import->liquidation();
-
-        return view('admin.imports.show', [
-            'import' => $import,
-            'liquidation' => $liquidation,
-            'totals' => $liquidation['totals'],
-            'deviation' => $import->calculateDeviation(),
-            'compliance' => $import->getCompliance(),
-        ]);
+        return view('admin.imports.show', ['import' => $import] + $import->report());
     }
 }

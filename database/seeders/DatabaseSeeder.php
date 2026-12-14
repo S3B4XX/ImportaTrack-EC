@@ -139,6 +139,48 @@ class DatabaseSeeder extends Seeder
                     [ImportStatus::EnTransito, '2026-10-21 08:00', 'Océano Atlántico', 'Transbordo previsto en Cartagena.'],
                 ],
             ],
+            // Historial marítimo: liberada 2 días después de lo estimado (desviación 5,7%).
+            [
+                'code' => 'IMP-2026-0004', 'client' => $andina, 'supplier' => 'Hamburg Storage GmbH',
+                'mode' => TransportMode::Maritimo, 'incoterm' => 'FOB', 'freight' => 900, 'insurance' => 90, 'local' => 250,
+                'status' => ImportStatus::Entregada, 'channel' => CustomsChannel::Automatico,
+                'shipped' => '2026-05-04', 'estimated' => '2026-06-08', 'released' => '2026-06-10', 'delivered' => '2026-06-12',
+                'items' => [['8523510000', 'SSD empresariales 1.92 TB', 10, 380]],
+                'events' => [
+                    [ImportStatus::Registrada, '2026-04-28 10:00', 'Quito', null],
+                    [ImportStatus::Embarcada, '2026-05-04 09:00', 'Puerto de Hamburgo', null],
+                    [ImportStatus::EnTransito, '2026-05-05 07:00', 'Océano Atlántico', null],
+                    [ImportStatus::Arribo, '2026-06-05 06:30', 'Puerto de Guayaquil', null],
+                    [ImportStatus::EnAforo, '2026-06-06 09:00', 'SENAE Guayaquil', 'Canal automático.'],
+                    [ImportStatus::Liberada, '2026-06-10 11:00', 'SENAE Guayaquil', null],
+                    [ImportStatus::Entregada, '2026-06-12 15:00', 'Bodega del cliente', null],
+                ],
+            ],
+            // Aérea en aforo físico: su liberación estimada ya pasó (la alerta temprana la marca).
+            [
+                'code' => 'IMP-2026-0005', 'client' => User::where('email', 'jorge.salazar@gmail.com')->first(), 'supplier' => 'Miami IT Supply',
+                'mode' => TransportMode::Aereo, 'incoterm' => 'FCA', 'freight' => 260, 'insurance' => 40, 'local' => 90,
+                'status' => ImportStatus::EnAforo, 'channel' => CustomsChannel::Fisico,
+                'shipped' => '2026-12-05', 'estimated' => '2026-12-12', 'released' => null, 'delivered' => null,
+                'items' => [['8471500000', 'Servidores de rack 1U', 2, 2400]],
+                'events' => [
+                    [ImportStatus::Registrada, '2026-12-03 16:00', 'Quito', null],
+                    [ImportStatus::Embarcada, '2026-12-05 21:00', 'Aeropuerto de Miami', null],
+                    [ImportStatus::Arribo, '2026-12-06 04:30', 'Aeropuerto de Quito', null],
+                    [ImportStatus::EnAforo, '2026-12-08 10:00', 'SENAE Quito', 'Canal físico: inspección de la mercadería.'],
+                ],
+            ],
+            // Recién registrada: aún no se embarca, todavía se pueden cambiar sus productos.
+            [
+                'code' => 'IMP-2026-0006', 'client' => $tecno, 'supplier' => 'Panamá Free Zone Traders',
+                'mode' => TransportMode::Maritimo, 'incoterm' => 'CIF', 'freight' => 350, 'insurance' => 45, 'local' => 120,
+                'status' => ImportStatus::Registrada, 'channel' => null,
+                'shipped' => null, 'estimated' => '2027-01-15', 'released' => null, 'delivered' => null,
+                'items' => [['8473300000', 'Memorias RAM para servidor', 40, 95], ['8544429000', 'Cables de fibra óptica', 100, 6]],
+                'events' => [
+                    [ImportStatus::Registrada, '2026-12-11 09:30', 'Guayaquil', 'Proforma recibida del proveedor.'],
+                ],
+            ],
         ];
 
         foreach ($imports as $data) {

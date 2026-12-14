@@ -1,0 +1,61 @@
+# Integración y despliegue continuos (Tarea 14).
+#
+# 1. En cada push o pull request corre las pruebas de PHPUnit con SQLite en memoria.
+# 2. Si las pruebas pasan y el push fue a main, le pide a Render que despliegue.
+#    Así nunca se publica una versión con pruebas en rojo.
+#
+# Para el paso 2: en Render, Settings → Deploy Hook, copia la URL y guárdala en GitHub
+# (Settings → Secrets and variables → Actions) como RENDER_DEPLOY_HOOK_URL.
+# Luego, en Render, pon Auto-Deploy en "No" para que solo despliegue este flujo.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    name: Pruebas (PHPUnit + SQLite)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: Instalar dependencias de Composer
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Preparar el .env de pruebas
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # phpunit.xml ya define DB_CONNECTION=sqlite y DB_DATABASE=:memory:
+      - name: Ejecutar las pruebas
+        run: php artisan test
+
+  despliegue:
+    name: Desplegar en Render
+    needs: pruebas                  # solo si las pruebas pasaron
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Llamar al Deploy Hook de Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Falta el secreto RENDER_DEPLOY_HOOK_URL: no se dispara el despliegue."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL"

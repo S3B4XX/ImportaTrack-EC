@@ -5,16 +5,28 @@
 </head>
 <body class="min-h-full font-sans text-texto antialiased">
 @php
-    // Opciones del menú de Administración: se definen una vez y se dibujan en móvil y en escritorio.
-    $nav = [
-        ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'label' => 'Inicio'],
-        ['route' => 'admin.users.index', 'match' => 'admin.users.*', 'label' => 'Usuarios'],
-        ['route' => 'admin.suppliers.index', 'match' => 'admin.suppliers.*', 'label' => 'Proveedores'],
-        ['route' => 'admin.tariff-items.index', 'match' => 'admin.tariff-items.*', 'label' => 'Partidas'],
-        ['route' => 'admin.tax-rates.index', 'match' => 'admin.tax-rates.*', 'label' => 'Tasas'],
-        ['route' => 'admin.imports.index', 'match' => 'admin.imports.*', 'label' => 'Importaciones'],
-    ];
     $user = auth()->user();
+
+    // Opciones del menú según el rol: se definen una vez y se dibujan en móvil y en escritorio.
+    $nav = match (true) {
+        $user?->isAdmin() => [
+            ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'label' => 'Inicio'],
+            ['route' => 'admin.users.index', 'match' => 'admin.users.*', 'label' => 'Usuarios'],
+            ['route' => 'admin.suppliers.index', 'match' => 'admin.suppliers.*', 'label' => 'Proveedores'],
+            ['route' => 'admin.tariff-items.index', 'match' => 'admin.tariff-items.*', 'label' => 'Partidas'],
+            ['route' => 'admin.tax-rates.index', 'match' => 'admin.tax-rates.*', 'label' => 'Tasas'],
+            ['route' => 'admin.imports.index', 'match' => 'admin.imports.*', 'label' => 'Importaciones'],
+        ],
+        $user?->isOperator() => [
+            ['route' => 'operator.imports.index', 'match' => 'operator.imports.*', 'label' => 'Tablero'],
+            ['route' => 'simulator.create', 'match' => 'simulator.*', 'label' => 'Simulador'],
+        ],
+        $user?->isClient() => [
+            ['route' => 'client.imports.index', 'match' => 'client.imports.*', 'label' => 'Mis importaciones'],
+            ['route' => 'simulator.create', 'match' => 'simulator.*', 'label' => 'Simulador'],
+        ],
+        default => [],
+    };
 @endphp
 
 <header>
@@ -41,7 +53,7 @@
                         </div>
                     </details>
 
-                    @if ($user->isAdmin())
+                    @if ($nav)
                         {{-- Móvil y tablet: el menú va dentro de un desplegable --}}
                         <details class="relative lg:hidden">
                             <summary class="flex min-h-11 cursor-pointer list-none items-center rounded-md border border-white/40 px-3 text-sm font-medium hover:bg-primario-oscuro focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Menú</summary>
@@ -53,11 +65,14 @@
                         </details>
                     @endif
                 </div>
+            @else
+                {{-- Visitante (rastreo público): solo el acceso al sistema --}}
+                <a href="{{ route('login') }}" class="flex min-h-11 items-center rounded-md border border-white/40 px-3 text-sm font-medium hover:bg-primario-oscuro focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Iniciar sesión</a>
             @endif
         </div>
     </div>
 
-    @if ($user?->isAdmin())
+    @if ($nav)
         {{-- Escritorio: el menú es una fila bajo la barra --}}
         <nav class="hidden border-b border-borde bg-superficie lg:block" aria-label="Principal">
             <div class="mx-auto flex max-w-6xl px-4">

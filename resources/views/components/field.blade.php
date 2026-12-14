@@ -15,6 +15,7 @@
         <p @if($hintId) id="{{ $hintId }}" @endif class="mt-1 text-xs text-texto-suave">{{ $hint }}</p>
     @endif
     @error($name)
-        <p class="mt-1 text-xs font-medium text-peligro">{{ $message }}</p>
+        {{-- El id lo enlaza x-input con aria-describedby: el lector de pantalla lee el error al enfocar el campo --}}
+        <p id="{{ $name }}-error" class="mt-1 text-xs font-medium text-peligro" data-field-error>{{ $message }}</p>
     @enderror
 </div>

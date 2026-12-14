@@ -41,6 +41,20 @@
     --color-alerta-claro: #fffbeb;
     --color-peligro: #b91c1c;
     --color-peligro-claro: #fef2f2;
+
+    /*
+     * Composición del costo (barra del simulador). Seis colores en este orden fijo,
+     * uno por parte del costo. Se comprobó con un validador de paletas que cada color se
+     * distingue de su vecino también con daltonismo (protanopía y deuteranopía).
+     * Son distintos del semáforo: aquí el color identifica una parte, no un estado.
+     * Varios son claros y no sirven como texto: por eso la tabla de al lado repite cada cifra.
+     */
+    --color-costo-fob: #257de0;
+    --color-costo-flete: #f47230;
+    --color-costo-advalorem: #00b894;
+    --color-costo-fodinfa: #f2a600;
+    --color-costo-iva: #ee7fac;
+    --color-costo-locales: #008a17;
 }
 
 /*

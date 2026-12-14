@@ -30,13 +30,21 @@
                 <x-button class="w-full">Ingresar</x-button>
             </form>
         </div>
+
+        <p class="border-t border-borde px-5 py-3 text-sm">
+            ¿Esperas una carga? <a href="{{ route('tracking.index') }}" class="font-medium text-primario underline">Rastréala con su código</a>, sin iniciar sesión.
+        </p>
     </x-panel>
 
     @if (config('app.show_demo_credentials'))
         <aside class="mt-4 rounded-md border border-borde bg-superficie px-4 py-3 text-xs">
-            <p class="font-semibold text-primario">Usuario de demostración</p>
-            <p class="mt-1">Administrador: <span class="font-mono">admin@importatrack.ec</span></p>
-            <p>Contraseña: <span class="font-mono">ImportaTrack2026</span></p>
+            <p class="font-semibold text-primario">Usuarios de demostración</p>
+            <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+                <dt>Administrador</dt><dd class="font-mono">admin@importatrack.ec</dd>
+                <dt>Operador</dt><dd class="font-mono">operador@importatrack.ec</dd>
+                <dt>Cliente</dt><dd class="font-mono">compras@importadoraandina.ec</dd>
+                <dt>Contraseña</dt><dd class="font-mono">ImportaTrack2026</dd>
+            </dl>
         </aside>
     @endif
 @endsection

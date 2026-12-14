@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    /** Envía a cada usuario al área de su rol. */
-    public function __invoke(Request $request)
+    /** Envía a cada usuario a la pantalla principal de su rol. */
+    public function __invoke(Request $request): RedirectResponse
     {
-        if ($request->user()->isAdmin()) {
-            return redirect()->route('admin.dashboard');
-        }
+        $user = $request->user();
 
-        // Las pantallas de Operador y Cliente forman parte del Core (Progreso 2 / Tarea 10).
-        return view('home', ['user' => $request->user()->load('role')]);
+        return match (true) {
+            $user->isAdmin() => redirect()->route('admin.dashboard'),
+            $user->isOperator() => redirect()->route('operator.imports.index'),
+            default => redirect()->route('client.imports.index'),
+        };
     }
 }

@@ -4,7 +4,7 @@
     Control de formulario: <input>, <select> (type="select") o <textarea> (type="textarea").
     - El id es igual al name para que el <label for> de x-field quede vinculado.
     - min-h-11 = 44 px de alto en móvil.
-    - Si el servidor rechazó el campo, el borde cambia y x-field muestra el mensaje al lado.
+    - Si el servidor rechazó el campo, el borde cambia, se marca aria-invalid y x-field muestra el mensaje al lado.
 --}}
 @php
     $classes = [
@@ -14,6 +14,11 @@
         'border-peligro' => $errors->has($name),
         'border-slate-300' => ! $errors->has($name),
     ];
+
+    // Si el servidor rechazó el campo, se marca como inválido y se enlaza con su mensaje (x-field).
+    if ($errors->has($name)) {
+        $attributes = $attributes->merge(['aria-invalid' => 'true', 'aria-describedby' => $name.'-error']);
+    }
 @endphp
 
 @if ($type === 'select')
