@@ -9,6 +9,15 @@ const escapeHtml = (text) =>
     String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
+ * La sesión venció (por ejemplo, después de `php artisan migrate:fresh`, que también borra
+ * las sesiones guardadas en la base): fetch recibe 401. Al recargar, Laravel lleva al login
+ * y, después de iniciar sesión, devuelve a esta misma página.
+ */
+function reloadToLogin() {
+    window.location.reload();
+}
+
+/**
  * Dropdown en cascada.
  * <select data-cascade-target="id_del_select_hijo" data-cascade-url="/.../__ID__/...">
  * Al cambiar el padre, pide al servidor los hijos en JSON ({id, code, name}) y llena el select hijo.
@@ -42,6 +51,7 @@ function initCascades() {
             try {
                 const url = parent.dataset.cascadeUrl.replace('__ID__', encodeURIComponent(parent.value));
                 const response = await fetch(url, { headers: { Accept: 'application/json' } });
+                if (response.status === 401) return reloadToLogin();
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const options = await response.json();
 
@@ -182,6 +192,8 @@ function initSimulator() {
                 headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
                 signal: pending.signal,
             });
+
+            if (response.status === 401) return reloadToLogin();
 
             if (response.status === 422) {
                 const data = await response.json();

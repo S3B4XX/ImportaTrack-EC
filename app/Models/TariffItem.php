@@ -51,11 +51,18 @@ class TariffItem extends Model
      * (sin JavaScript, o al volver con un error de validación): si ya se eligió una sección,
      * se cargan sus capítulos; si se eligió un capítulo de esa sección, sus partidas.
      *
+     * Solo aparecen secciones y capítulos que tienen partidas cargadas (whereHas): así el
+     * simulador y el operador nunca eligen un capítulo vacío. El administrador, que es quien
+     * carga partidas nuevas, sigue viendo el arancel completo en su propio formulario.
+     *
      * @return array{sections: Collection, chapters: Collection, items: Collection}
      */
     public static function cascadeOptions(?int $sectionId, ?int $chapterId): array
     {
-        $chapters = TariffChapter::where('tariff_section_id', (int) $sectionId)->orderBy('code')->get(['id', 'code', 'name']);
+        $chapters = TariffChapter::where('tariff_section_id', (int) $sectionId)
+            ->whereHas('items')
+            ->orderBy('code')
+            ->get(['id', 'code', 'name']);
 
         // Un capítulo que no es de la sección elegida no carga partidas.
         if (! $chapters->contains('id', (int) $chapterId)) {
@@ -63,7 +70,7 @@ class TariffItem extends Model
         }
 
         return [
-            'sections' => TariffSection::orderBy('id')->get(['id', 'code', 'name']),
+            'sections' => TariffSection::whereHas('chapters.items')->orderBy('id')->get(['id', 'code', 'name']),
             'chapters' => $chapters,
             'items' => static::where('tariff_chapter_id', (int) $chapterId)->orderBy('code')->get(),
         ];

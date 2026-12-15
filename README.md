@@ -6,7 +6,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
-![PHPUnit](https://img.shields.io/badge/PHPUnit-79_pruebas-3C9CD7)
+![PHPUnit](https://img.shields.io/badge/PHPUnit-81_pruebas-3C9CD7)
 ![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 [![Render](https://img.shields.io/badge/Render-en_l%C3%ADnea-46E3B7?logo=render&logoColor=white)](https://importatrack-ec.onrender.com)
 
@@ -108,7 +108,7 @@ Si hoy ya pasó la fecha estimada y la carga sigue sin liberarse, avisa **Plazo 
 | Empaquetado | Vite 7 | Compila y minifica el CSS y el JS |
 | JavaScript | Vanilla ES6 (`fetch`) | Dropdowns en cascada y simulador en vivo; sin frameworks |
 | CI/CD | GitHub Actions | Corre las pruebas en cada push y despliega en Render solo si pasan |
-| Pruebas | PHPUnit 11 | 79 pruebas unitarias y funcionales (SQLite y PostgreSQL) |
+| Pruebas | PHPUnit 11 | 81 pruebas unitarias y funcionales (SQLite y PostgreSQL) |
 | Despliegue | Docker (PHP 8.3 + Apache) en Render | Producción |
 
 ## Arquitectura MVC
@@ -169,6 +169,8 @@ El **simulador** usa la cascada completa de tres niveles, **Sección → Capítu
 - `app/Http/Requests/SimulationRequest.php`: el servidor comprueba que el capítulo sea de la sección y que la partida sea del capítulo
 
 El formulario de **productos** del Operador usa la misma cascada de tres niveles: las dos pantallas comparten el componente `resources/views/components/tariff-cascade.blade.php` y las mismas reglas de validación (`app/Http/Requests/Concerns/ValidatesTariffCascade.php`).
+
+En el simulador y en los productos del Operador solo aparecen las secciones y los capítulos que tienen partidas cargadas, para no ofrecer opciones vacías. El Administrador sí ve el arancel completo, porque es quien carga las partidas nuevas.
 
 ## Rutas
 
@@ -352,14 +354,14 @@ El seeder carga 3 roles, 5 usuarios, 4 proveedores, las 21 secciones y 96 capít
 php artisan test
 ```
 
-Son 79 pruebas, y pasan igual en SQLite y en PostgreSQL:
+Son 81 pruebas, y pasan igual en SQLite y en PostgreSQL:
 
 - **Administración**: validación de RUC/cédula, cascada Sección → Capítulo, permisos por rol, tasas.
 - **Liquidación**: el ejemplo de la especificación ($13.649,78) y el reparto sin perder centavos.
 - **Operador**: código correlativo, cliente con rol Cliente, estados que solo avanzan, reglas de fecha y canal de aforo, liquidación cerrada al liberar, fecha estimada fija tras el embarque, importaciones ajenas (403) y productos ajenos (404).
 - **Cliente y rastreo**: cada cliente ve solo lo suyo; el rastreo no muestra montos, cliente ni notas.
 - **Alerta temprana**: promedio del historial, pronóstico antes del retraso y plazo vencido.
-- **Simulador**: mismo resultado que la liquidación real, no guarda nada, responde a `fetch`.
+- **Simulador**: mismo resultado que la liquidación real, no guarda nada, responde a `fetch` y solo ofrece capítulos con partidas.
 
 Corren en SQLite en memoria, así que no tocan tu base local.
 

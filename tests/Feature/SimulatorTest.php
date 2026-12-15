@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Import;
 use App\Models\ImportItem;
 use App\Models\Role;
+use App\Models\TariffChapter;
 use App\Models\TariffItem;
+use App\Models\TariffSection;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -155,6 +157,40 @@ class SimulatorTest extends TestCase
             ->get(route('simulator.calculate', $this->serverParams(['unit_fob' => '0'])), $this->fetchHeaders())
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['unit_fob' => 'El valor FOB unitario debe ser mayor que cero.']);
+    }
+
+    public function test_la_cascada_solo_ofrece_capitulos_con_partidas(): void
+    {
+        // La sección I tiene 5 capítulos, pero solo algunos tienen partidas cargadas.
+        $section = TariffSection::where('code', 'I')->firstOrFail();
+
+        $chapters = $this->actingAs($this->user(Role::CLIENT))
+            ->getJson(route('tariff.chapters', $section))
+            ->assertOk()
+            ->json();
+
+        $this->assertNotEmpty($chapters);
+        $this->assertLessThan($section->chapters()->count(), count($chapters));
+        foreach ($chapters as $chapter) {
+            $this->assertTrue(TariffItem::where('tariff_chapter_id', $chapter['id'])->exists());
+        }
+    }
+
+    public function test_una_seccion_sin_partidas_no_aparece_en_el_simulador_pero_si_al_administrador(): void
+    {
+        $empty = TariffSection::create(['code' => 'XXII', 'name' => 'Sección de prueba sin partidas']);
+        TariffChapter::create(['tariff_section_id' => $empty->id, 'code' => '99', 'name' => 'Capítulo vacío de prueba']);
+
+        $this->actingAs($this->user(Role::CLIENT))
+            ->get(route('simulator.create'))
+            ->assertOk()
+            ->assertDontSee('Sección de prueba sin partidas');
+
+        // El administrador carga partidas nuevas: en su formulario ve el arancel completo.
+        $this->actingAs($this->user(Role::ADMIN))
+            ->get(route('admin.tariff-items.create'))
+            ->assertOk()
+            ->assertSee('Sección de prueba sin partidas');
     }
 
     public function test_el_catalogo_del_arancel_alimenta_la_cascada_de_partidas(): void
